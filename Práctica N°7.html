@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Práctica N°7 - JavaScript DOM 2 </title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fff5f7;
+      color: #4a4a4a;
+      margin: 20px;
+    }
+
+    h1 {
+      color: #d87093;
+      text-align: center;
+      font-size: 1.8rem;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #f8c8dc; 
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #c71585;
+      font-size: 1.1rem;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    input[type="text"], 
+    input[type="number"], 
+    input[type="date"], 
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      margin-bottom: 10px;
+      border: 1px solid #f2b6c6;
+      border-radius: 6px;
+      box-sizing: border-box;
+      background-color: #fffafd;
+    }
+
+    button {
+      background-color: #f4acb7;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #d87093;
+    }
+
+    .resultado {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background-color: #fff0f3;
+      border-left: 3px solid #f4acb7;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    ul {
+      margin: 5px 0;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Práctica N°7: JavaScript DOM 2 </h1>
+
+//Ejercicio 1
+  <div class="card">
+    <h3>1. Catálogo de Libros</h3>
+    <label>Selecciona un género:</label>
+    <select id="generoSelect" onchange="ejercicio1()">
+      <option value="Todos">Todos</option>
+      <option value="Fantasía">Fantasía</option>
+      <option value="Ciencia Ficción">Ciencia Ficción</option>
+      <option value="Romance">Romance</option>
+    </select>
+    <div class="resultado">
+      <strong>Libros filtrados:</strong>
+      <ul id="listaLibros"></ul>
+    </div>
+  </div>
+
+//Ejercicio 2
+  <div class="card">
+    <h3>2. Carrito de Compras</h3>
+    <label>Producto:</label>
+    <input type="text" id="productoInput" placeholder="Laptop">
+    <label>Cantidad:</label>
+    <input type="number" id="cantidadInput" placeholder="2">
+    <button onclick="ejercicio2()">Agregar al Carrito</button>
+    <div id="res2" class="resultado">El carrito está vacío.</div>
+  </div>
+
+//Ejercicio 3
+  <div class="card">
+    <h3>3. Duración del Proyecto (Fechas)</h3>
+    <label>Fecha de inicio:</label>
+    <input type="date" id="fechaInicio" value="2025-01-01">
+    <label>Fecha de fin:</label>
+    <input type="date" id="fechaFin" value="2025-01-11">
+    <button onclick="ejercicio3()">Calcular Días</button>
+    <div id="res3" class="resultado">Resultado aquí...</div>
+  </div>
+
+//Ejercicio 4
+  <div class="card">
+    <h3>4. Características del Producto</h3>
+    <label>Nombre del Producto:</label>
+    <input type="text" id="productoNombre" placeholder="Monitor 4K">
+    <label>Características (separadas por coma):</label>
+    <input type="text" id="caracteristicasInput" placeholder="60Hz, HDR, 27 pulgadas">
+    <button onclick="ejercicio4()">Generar Etiquetas</button>
+    <div class="resultado">
+      <div id="etiquetaProducto"></div>
+      <ul id="listaCaracteristicas"></ul>
+    </div>
+  </div>
+
+//Ejercicio 5
+  <div class="card">
+    <h3>5. Filtrar Positivos y Suma</h3>
+    <label>Números (separados por comas):</label>
+    <input type="text" id="numerosInput" placeholder="10, -5, 20, 3, -1">
+    <button onclick="ejercicio5()">Procesar Números</button>
+    <div id="res5" class="resultado">Resultado aquí...</div>
+  </div>
+
+//Ejercicio 6
+  <div class="card">
+    <h3>6. Cálculo de Daño RPG</h3>
+    <label>Daño Base:</label>
+    <input type="number" id="danoBase" placeholder="150">
+    <label>Resistencia del Enemigo (%):</label>
+    <input type="number" id="resistencia" placeholder="30">
+    <button onclick="ejercicio6()">Calcular Daño</button>
+    <div id="res6" class="resultado">Resultado aquí...</div>
+  </div>
+
+  //Ejercicio 7
+  <div class="card">
+    <h3>7. Configuración de Sesión</h3>
+    <label>Idioma preferido:</label>
+    <select id="idiomaSelect">
+      <option value="es">Español (es)</option>
+      <option value="en">Inglés (en)</option>
+      <option value="fr">Francés (fr)</option>
+    </select>
+    <label>Tiempo de sesión (minutos):</label>
+    <input type="number" id="tiempoInput" placeholder="30">
+    <button onclick="ejercicio7()">Guardar Preferencias</button>
+    <div id="res7" class="resultado">Resultado aquí...</div>
+  </div>
+
+
+  //Javascript
+  <script>
+
+    // Ejercicio 1
+    const libros = [
+      { titulo: "Cien años de soledad", genero: "Romance" },
+      { titulo: "El Señor de los Anillos", genero: "Fantasía" },
+      { titulo: "Dune", genero: "Ciencia Ficción" },
+      { titulo: "Harry Potter", genero: "Fantasía" },
+      { titulo: "Orgullo y Prejuicio", genero: "Romance" }
+    ];
+
+    const ejercicio1 = () => {
+      const generoSeleccionado = document.getElementById('generoSelect').value;
+      const ul = document.getElementById('listaLibros');
+      ul.innerHTML = "";
+
+      const librosFiltrados = libros.filter(libro => {
+        if (generoSeleccionado === "Todos") return true;
+        return libro.genero === generoSeleccionado;
+      });
+
+      librosFiltrados.forEach(libro => {
+        let li = document.createElement('li');
+        li.textContent = libro.titulo + " (" + libro.genero + ")";
+        ul.appendChild(li);
+      });
+    };
+
+    ejercicio1();
+
+
+    // Ejercicio 2
+    const carrito = [];
+
+    const ejercicio2 = () => {
+      const producto = document.getElementById('productoInput').value.trim();
+      const cantidad = document.getElementById('cantidadInput').value;
+
+      if (producto === "" || cantidad === "") return;
+
+      carrito.push({ producto: producto, cantidad: cantidad });
+
+      let totalItems = 0;
+      for (let i = 0; i < carrito.length; i++) {
+        totalItems += parseInt(carrito[i].cantidad);
+      }
+
+      document.getElementById('res2').innerHTML = 
+        "Producto agregado con éxito. Ítems en el carrito: " + totalItems + " (Tipos de producto: " + carrito.length + ")";
+
+      document.getElementById('productoInput').value = "";
+      document.getElementById('cantidadInput').value = "";
+    };
+
+
+    // Ejercicio 3
+    const ejercicio3 = () => {
+      const f1 = document.getElementById('fechaInicio').value;
+      const f2 = document.getElementById('fechaFin').value;
+
+      if (!f1 || !f2) return;
+
+      const fecha1 = new Date(f1);
+      const fecha2 = new Date(f2);
+      const diferenciaMs = fecha2.getTime() - fecha1.getTime();
+      const dias = diferenciaMs / (1000 * 60 * 60 * 24);
+
+      document.getElementById('res3').innerHTML = 
+        "Duración del proyecto: " + dias + " días.";
+    };
+
+
+    // Ejercicio 4
+    const ejercicio4 = () => {
+      const producto = document.getElementById('productoNombre').value.trim();
+      const caracteristicasTexto = document.getElementById('caracteristicasInput').value;
+
+      if (producto === "") return;
+
+      const listaArray = caracteristicasTexto.split(',');
+
+      document.getElementById('etiquetaProducto').innerHTML = 
+        "<strong>Etiqueta:</strong> [PRODUCTO: " + producto.toUpperCase() + "]";
+
+      const ul = document.getElementById('listaCaracteristicas');
+      ul.innerHTML = "";
+
+      for (let i = 0; i < listaArray.length; i++) {
+        if (listaArray[i].trim() !== "") {
+          let li = document.createElement('li');
+          li.textContent = listaArray[i].trim();
+          ul.appendChild(li);
+        }
+      }
+    };
+
+
+    // Ejercicio 5
+    const ejercicio5 = () => {
+      const texto = document.getElementById('numerosInput').value;
+      const arregloNumeros = texto.split(',');
+
+      const positivos = [];
+      const negativos = [];
+      let sumaPositivos = 0;
+
+      for (let i = 0; i < arregloNumeros.length; i++) {
+        let num = parseFloat(arregloNumeros[i].trim());
+
+        if (!isNaN(num)) {
+          if (num >= 0) {
+            positivos.push(num);
+            sumaPositivos += num;
+          } else {
+            negativos.push(num);
+          }
+        }
+      }
+
+      document.getElementById('res5').innerHTML = 
+        "<strong>Positivos:</strong> " + positivos.join(', ') + "<br>" +
+        "<strong>Negativos:</strong> " + negativos.join(', ') + "<br>" +
+        "<strong>Suma de Positivos:</strong> " + sumaPositivos;
+    };
+
+
+    // Ejercicio 6
+    const ejercicio6 = () => {
+      const danoBase = parseFloat(document.getElementById('danoBase').value);
+      const resistencia = parseFloat(document.getElementById('resistencia').value);
+
+      if (isNaN(danoBase) || isNaN(resistencia)) return;
+
+      let danoFinal = danoBase * (1 - (resistencia / 100));
+
+      if (danoFinal < 0) {
+        danoFinal = 0;
+      }
+
+      document.getElementById('res6').innerHTML = 
+        "<strong>Daño Final Calculado:</strong> " + danoFinal.toFixed(2);
+    };
+
+
+    // Ejercicio 7
+    const ejercicio7 = () => {
+      const idioma = document.getElementById('idiomaSelect').value;
+      const minutos = parseInt(document.getElementById('tiempoInput').value);
+
+      if (isNaN(minutos)) return;
+
+      const configuracion = {
+        idioma: idioma,
+        tiempoMinutos: minutos,
+        tiempoSegundos: minutos * 60,
+        horaGuardada: new Date().toLocaleTimeString()
+      };
+
+      document.getElementById('res7').innerHTML = 
+        "<strong>Idioma introducido:</strong> " + configuracion.idioma + "<br>" +
+        "<strong>Tiempo:</strong> " + configuracion.tiempoMinutos + " min (" + configuracion.tiempoSegundos + " segundos)<br>" +
+        "<strong>Hora almacenada:</strong> " + configuracion.horaGuardada;
+    };
+
+  </script>
+</body>
+</html>
